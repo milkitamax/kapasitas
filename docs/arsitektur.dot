@@ -1,0 +1,31 @@
+digraph ARS {
+  graph [rankdir=TB, fontname="DejaVu Sans", nodesep=0.6, ranksep=0.7, pad=0.4, bgcolor="white", label="Gambar 3.1  Arsitektur Sistem KAPASITAS™", labelloc=t, fontsize=20, compound=true];
+  node  [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, margin="0.2,0.12"];
+  edge  [fontname="DejaVu Sans", fontsize=10, color="#334155"];
+
+  user [label="Pengguna\nPublik · Penyewa · Pemilik aset · Admin\n(peramban desktop / seluler)", fillcolor="#e0e7ff", color="#4338ca"];
+
+  subgraph cluster_vercel {
+    label="Vercel  (kapasitas-eta.vercel.app)"; style="rounded,dashed"; color="#0f172a"; fontname="DejaVu Sans"; fontsize=13;
+    fe [label="Layanan frontend (frontend/)\nVue 3 · Vite · Vue Router\nhash routing (#/rute)", fillcolor="#dcfce7", color="#15803d"];
+    subgraph cluster_be {
+      label="Layanan backend (src/app.js) · Node.js 22 · Express 5"; style="rounded"; color="#b45309"; fontname="DejaVu Sans"; fontsize=12;
+      mw [label="Middleware\nHelmet · CORS · rate limiting\nJWT (wajibLogin) · peran (wajibAdmin / bukanAdmin)\nvalidasi input", fillcolor="#ffedd5", color="#b45309"];
+      rt [label="Routes\n/api/auth · /api (publik) · /api/bookings\n/api/provider · /api/renter · /api/admin\n/api/internal · /api/health", fillcolor="#ffedd5", color="#b45309"];
+      sv [label="Services (logika bisnis)\nbookings · assets · auth · admin\ncategories · dampak · logs\nharga, komisi, anti-overbooking", fillcolor="#ffedd5", color="#b45309"];
+    }
+  }
+
+  db [label="PostgreSQL (Neon)\nakses via pg\n8 tabel · migrasi di database/migrations/", shape=cylinder, fillcolor="#e0f2fe", color="#0369a1"];
+  gh [label="GitHub\nrepositori IAR-ux/kapasitas", fillcolor="#f1f5f9", color="#475569"];
+  dev [label="Komputer lokal tim\nnpm run db:migrate · db:seed:admin", fillcolor="#f1f5f9", color="#475569"];
+  cron [label="Cron (opsional)\nCRON_SECRET", fillcolor="#f1f5f9", color="#475569"];
+
+  user -> fe [label="membuka halaman (HTTPS)"];
+  fe -> mw [label="permintaan REST API /api/* (JSON + token JWT)\nrespons JSON {success, data, meta}"];
+  mw -> rt -> sv;
+  sv -> db [label="SQL"];
+  gh -> fe [label="deploy otomatis", style=dotted, lhead=cluster_vercel];
+  dev -> db [label="migrasi & seed admin", style=dotted];
+  cron -> rt [label="POST /api/internal/expire-bookings", style=dotted];
+}

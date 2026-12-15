@@ -1,0 +1,95 @@
+digraph ERD {
+  graph [rankdir=LR, fontname="DejaVu Sans", nodesep=0.5, ranksep=1.3, pad=0.4, bgcolor="white", splines=true, label="Gambar 3.2  Entity Relationship Diagram KAPASITAS™ (PostgreSQL, 8 tabel)", labelloc=t, fontsize=20];
+  node  [shape=plain, fontname="DejaVu Sans", fontsize=11];
+  edge  [fontname="DejaVu Sans", fontsize=10, color="#334155", arrowhead=none, arrowtail=none, dir=both];
+
+  users [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+    <TR><TD BGCOLOR="#1e3a8a" COLSPAN="2"><FONT COLOR="white"><B>users</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT">PK</TD><TD ALIGN="LEFT"><B>id</B></TD></TR>
+    <TR><TD></TD><TD ALIGN="LEFT">full_name, email (unik), phone</TD></TR>
+    <TR><TD></TD><TD ALIGN="LEFT">password_hash, address</TD></TR>
+    <TR><TD></TD><TD ALIGN="LEFT">role: user | admin</TD></TR>
+    <TR><TD></TD><TD ALIGN="LEFT">user_type: umkm | pelaku_usaha | individu</TD></TR>
+    <TR><TD></TD><TD ALIGN="LEFT">is_active, deactivation_reason, token_version</TD></TR>
+  </TABLE>>];
+
+  categories [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+    <TR><TD BGCOLOR="#0f766e" COLSPAN="2"><FONT COLOR="white"><B>categories</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT">PK</TD><TD ALIGN="LEFT"><B>id</B></TD></TR>
+    <TR><TD></TD><TD ALIGN="LEFT">slug (unik), name (unik), description</TD></TR>
+    <TR><TD></TD><TD ALIGN="LEFT">allows_hourly, is_active, sort_order</TD></TR>
+  </TABLE>>];
+
+  assets [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+    <TR><TD BGCOLOR="#0f766e" COLSPAN="2"><FONT COLOR="white"><B>assets</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT">PK</TD><TD ALIGN="LEFT"><B>id</B></TD></TR>
+    <TR><TD ALIGN="LEFT">FK</TD><TD ALIGN="LEFT">provider_id → users.id</TD></TR>
+    <TR><TD ALIGN="LEFT">FK</TD><TD ALIGN="LEFT">category_id → categories.id</TD></TR>
+    <TR><TD></TD><TD ALIGN="LEFT">title, description, specifications</TD></TR>
+    <TR><TD></TD><TD ALIGN="LEFT">price, price_unit: day | hour, stock</TD></TR>
+    <TR><TD></TD><TD ALIGN="LEFT">location, address_detail, is_available</TD></TR>
+    <TR><TD></TD><TD ALIGN="LEFT">status: active | inactive | moderated</TD></TR>
+    <TR><TD></TD><TD ALIGN="LEFT">estimated_purchase_price, deleted_at (soft delete)</TD></TR>
+  </TABLE>>];
+
+  asset_photos [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+    <TR><TD BGCOLOR="#0f766e" COLSPAN="2"><FONT COLOR="white"><B>asset_photos</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT">PK</TD><TD ALIGN="LEFT"><B>id</B></TD></TR>
+    <TR><TD ALIGN="LEFT">FK</TD><TD ALIGN="LEFT">asset_id → assets.id (CASCADE)</TD></TR>
+    <TR><TD></TD><TD ALIGN="LEFT">position 0–4 (maks. 5 foto), UNIQUE(asset_id, position)</TD></TR>
+    <TR><TD></TD><TD ALIGN="LEFT">mime_type (webp), data (BYTEA), size_bytes</TD></TR>
+  </TABLE>>];
+
+  bookings [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+    <TR><TD BGCOLOR="#b45309" COLSPAN="2"><FONT COLOR="white"><B>bookings</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT">PK</TD><TD ALIGN="LEFT"><B>id</B></TD></TR>
+    <TR><TD ALIGN="LEFT">FK</TD><TD ALIGN="LEFT">asset_id → assets.id</TD></TR>
+    <TR><TD ALIGN="LEFT">FK</TD><TD ALIGN="LEFT">renter_id → users.id</TD></TR>
+    <TR><TD ALIGN="LEFT">FK</TD><TD ALIGN="LEFT">provider_id → users.id</TD></TR>
+    <TR><TD></TD><TD ALIGN="LEFT">start_at, end_at, quantity, duration</TD></TR>
+    <TR><TD></TD><TD ALIGN="LEFT">unit_price, price_unit, total_price (snapshot)</TD></TR>
+    <TR><TD></TD><TD ALIGN="LEFT">commission_rate, commission_amount, provider_net</TD></TR>
+    <TR><TD></TD><TD ALIGN="LEFT">status: Pending | Accepted | Rejected | Paid |</TD></TR>
+    <TR><TD></TD><TD ALIGN="LEFT">Cancelled | Completed</TD></TR>
+    <TR><TD></TD><TD ALIGN="LEFT">payment_due_at, paid_at, provider_returned_at,</TD></TR>
+    <TR><TD></TD><TD ALIGN="LEFT">renter_confirmed_at, completed_at</TD></TR>
+    <TR><TD></TD><TD ALIGN="LEFT">cancelled_by, cancel_reason, cancel_requested_at</TD></TR>
+  </TABLE>>];
+
+  payments [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+    <TR><TD BGCOLOR="#b45309" COLSPAN="2"><FONT COLOR="white"><B>payments</B> (simulasi)</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT">PK</TD><TD ALIGN="LEFT"><B>id</B></TD></TR>
+    <TR><TD ALIGN="LEFT">FK</TD><TD ALIGN="LEFT">booking_id → bookings.id (unik)</TD></TR>
+    <TR><TD></TD><TD ALIGN="LEFT">amount, method = 'simulated'</TD></TR>
+    <TR><TD></TD><TD ALIGN="LEFT">status: paid | refunded | not_refunded</TD></TR>
+    <TR><TD></TD><TD ALIGN="LEFT">refund_status, refund_note, paid_at, refunded_at</TD></TR>
+  </TABLE>>];
+
+  reviews [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+    <TR><TD BGCOLOR="#b45309" COLSPAN="2"><FONT COLOR="white"><B>reviews</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT">PK</TD><TD ALIGN="LEFT"><B>id</B></TD></TR>
+    <TR><TD ALIGN="LEFT">FK</TD><TD ALIGN="LEFT">booking_id → bookings.id (unik)</TD></TR>
+    <TR><TD ALIGN="LEFT">FK</TD><TD ALIGN="LEFT">asset_id → assets.id</TD></TR>
+    <TR><TD ALIGN="LEFT">FK</TD><TD ALIGN="LEFT">renter_id → users.id</TD></TR>
+    <TR><TD></TD><TD ALIGN="LEFT">rating 1–5, comment</TD></TR>
+  </TABLE>>];
+
+  activity_logs [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+    <TR><TD BGCOLOR="#1e3a8a" COLSPAN="2"><FONT COLOR="white"><B>activity_logs</B> (tindakan Admin)</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT">PK</TD><TD ALIGN="LEFT"><B>id</B></TD></TR>
+    <TR><TD ALIGN="LEFT">FK</TD><TD ALIGN="LEFT">admin_id → users.id</TD></TR>
+    <TR><TD></TD><TD ALIGN="LEFT">action, target_type, target_id</TD></TR>
+    <TR><TD></TD><TD ALIGN="LEFT">details (JSONB), created_at</TD></TR>
+  </TABLE>>];
+
+  users -> assets        [taillabel="1", headlabel="N", label="memiliki (provider)"];
+  categories -> assets   [taillabel="1", headlabel="N", label="mengelompokkan"];
+  assets -> asset_photos [taillabel="1", headlabel="0..5", label="punya foto"];
+  assets -> bookings     [taillabel="1", headlabel="N", label="dipesan"];
+  users -> bookings      [taillabel="1", headlabel="N", label="renter_id / provider_id", constraint=false];
+  bookings -> payments   [taillabel="1", headlabel="0..1", label="dibayar"];
+  bookings -> reviews    [taillabel="1", headlabel="0..1", label="diulas"];
+  assets -> reviews      [taillabel="1", headlabel="N", constraint=false];
+  users -> reviews       [taillabel="1", headlabel="N", constraint=false];
+  users -> activity_logs [taillabel="1", headlabel="N", label="dicatat (admin)"];
+}

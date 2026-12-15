@@ -1,0 +1,56 @@
+digraph ALUR {
+  graph [rankdir=TB, fontname="DejaVu Sans", nodesep=0.45, ranksep=0.55, pad=0.4, bgcolor="white", label="Gambar 3.3  Flowchart Proses Penyewaan dan Status Booking KAPASITAS™", labelloc=t, fontsize=20];
+  node  [fontname="DejaVu Sans", fontsize=11, margin="0.18,0.1"];
+  edge  [fontname="DejaVu Sans", fontsize=10, color="#334155"];
+
+  start [shape=oval, style=filled, fillcolor="#e2e8f0", label="Mulai"];
+  cari  [shape=box, style="rounded,filled", fillcolor="#e0e7ff", label="Penyewa mencari aset\n(kategori, pencarian, filter) dan melihat detail"];
+  quote [shape=box, style="rounded,filled", fillcolor="#e0e7ff", label="Simulasi harga (quote)\nHarga satuan × durasi × jumlah unit\n(dihitung backend, tanpa login)"];
+  login [shape=diamond, style=filled, fillcolor="#fef9c3", label="Sudah login\nsebagai penyewa?"];
+  masuk [shape=box, style="rounded,filled", fillcolor="#e0e7ff", label="Daftar / masuk"];
+  ajukan [shape=box, style="rounded,filled", fillcolor="#e0e7ff", label="Penyewa mengajukan booking\nbackend validasi periode & stok awal\n(tidak boleh menyewa aset sendiri)"];
+
+  S1 [shape=box, style="filled,bold", fillcolor="#fde68a", label="Status: Pending"];
+  dec [shape=diamond, style=filled, fillcolor="#fef9c3", label="Keputusan\npemilik aset"];
+  S2 [shape=box, style="filled,bold", fillcolor="#bbf7d0", label="Status: Accepted\nstok dicek ulang (terkunci)\nbatas bayar 12 jam dimulai"];
+  S3 [shape=box, style="filled,bold", fillcolor="#fecaca", label="Status: Rejected\n(alasan wajib)"];
+  bayar [shape=diamond, style=filled, fillcolor="#fef9c3", label="Dibayar ≤ 12 jam?"];
+  S4 [shape=box, style="filled,bold", fillcolor="#fecaca", label="Status: Cancelled\ndibatalkan otomatis oleh sistem"];
+  S5 [shape=box, style="filled,bold", fillcolor="#bae6fd", label="Status: Paid\npembayaran simulasi tercatat (payments)"];
+  kembali [shape=box, style="rounded,filled", fillcolor="#e0e7ff", label="Aset digunakan lalu dikembalikan\nPemilik mengonfirmasi pengembalian"];
+  konf [shape=box, style="rounded,filled", fillcolor="#e0e7ff", label="Penyewa mengonfirmasi penyelesaian"];
+  S6 [shape=box, style="filled,bold", fillcolor="#a7f3d0", label="Status: Completed"];
+  ulas [shape=box, style="rounded,filled", fillcolor="#e0e7ff", label="Penyewa memberi ulasan\n(rating 1–5, satu kali per booking)"];
+  fin [shape=oval, style=filled, fillcolor="#e2e8f0", label="Selesai"];
+
+  batalP [shape=box, style="rounded,filled", fillcolor="#fee2e2", label="Penyewa membatalkan sendiri\n(alasan wajib) → Cancelled"];
+  minta [shape=box, style="rounded,filled", fillcolor="#fee2e2", label="Penyewa mengajukan pembatalan\n(booking Paid)"];
+  adm [shape=diamond, style=filled, fillcolor="#fef9c3", label="Keputusan Admin"];
+  admC [shape=box, style="rounded,filled", fillcolor="#fee2e2", label="Admin membatalkan → Cancelled\nrefund simulasi: refunded / not_refunded\n(dicatat di activity_logs)"];
+  admD [shape=box, style="rounded,filled", fillcolor="#fef3c7", label="Admin menolak permintaan\nbooking tetap Paid"];
+  admS [shape=box, style="rounded,filled", fillcolor="#fef3c7", label="Admin dapat menyelesaikan\nbooking Paid yang macet → Completed"];
+
+  start -> cari -> quote -> login;
+  login -> masuk [label="belum"];
+  masuk -> ajukan;
+  login -> ajukan [label="sudah"];
+  ajukan -> S1 -> dec;
+  dec -> S3 [label="tolak"];
+  dec -> S2 [label="terima"];
+  S1 -> batalP [style=dashed, label="opsional"];
+  S2 -> batalP [style=dashed, label="opsional"];
+  S2 -> bayar;
+  bayar -> S4 [label="tidak"];
+  bayar -> S5 [label="ya"];
+  S5 -> kembali -> konf -> S6 -> ulas -> fin;
+  S3 -> fin;
+  S4 -> fin;
+  batalP -> fin;
+  S5 -> minta [style=dashed, label="opsional"];
+  minta -> adm;
+  adm -> admC [label="setuju"];
+  adm -> admD [label="tolak"];
+  admC -> fin;
+  S5 -> admS [style=dashed];
+  admS -> S6 [style=dashed];
+}
